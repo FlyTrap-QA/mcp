@@ -1,0 +1,94 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "flytrap",
+  "version": "0.1.6",
+  "description": "Read FlyTrap's mobile QA results for your Android or iOS app: bugs with screenshots and logs, the screen graph, network hosts, SDKs and build diffs.",
+  "author": {
+    "name": "FlyTrap QA, Inc.",
+    "email": "nafiz@flytrap.dev",
+    "url": "https://flytrap.dev"
+  },
+  "homepage": "https://flytrap.dev/mcp",
+  "repository": "https://github.com/FlyTrap-QA/mcp",
+  "license": "MIT",
+  "keywords": ["mobile", "qa", "testing", "android", "ios", "bugs", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "FlyTrap",
+        "shortDescription": "Mobile QA results with screenshots and logs",
+        "longDescription": "FlyTrap runs your Android or iOS build on real devices the way a new user would and records what happened. This plugin reads those results: open bugs with the failed step, screenshots, UI XML, logcat and failed network calls, plus the screen graph, contacted hosts, detected SDKs and permissions, and what changed between two builds. Use it to find where your app breaks and fix it with the evidence in front of you. It only sees projects your FlyTrap account can read. Public catalog lookups work for any app FlyTrap has crawled.",
+        "developerName": "FlyTrap QA, Inc.",
+        "category": "Developer Tools",
+        "capabilities": ["Read QA results", "Compare builds", "Look up app SDKs"],
+        "websiteURL": "https://flytrap.dev/mcp",
+        "supportURL": "https://github.com/FlyTrap-QA/mcp/issues",
+        "privacyPolicyURL": "https://flytrap.dev/privacy",
+        "termsOfServiceURL": "https://flytrap.dev/terms",
+        "defaultPrompt": [
+          "Where does my app break? Show me the evidence.",
+          "What changed between my last two builds?",
+          "Which third-party hosts does my app talk to?"
+        ],
+        "brandColor": "#111111",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List projects and their open bugs",
+              "prompt": "Which of my FlyTrap projects have open bugs?",
+              "tools_triggered": "list_projects, list_bugs",
+              "expected_behavior": "Lists the test account's projects and, for each one with bugs, the count and titles of open bugs from the latest crawl run. WEBTOON shows 4 medium bugs about the sign-in and password reset forms."
+            },
+            {
+              "description": "Show evidence for one bug",
+              "prompt": "Show me the evidence for the first open bug in WEBTOON.",
+              "tools_triggered": "list_projects, list_bugs, get_bug_evidence",
+              "expected_behavior": "Returns the bug title, severity, test scenario and failed step, links to the screenshots, and any logcat errors or failed network calls, citing the crawl run id and bug id."
+            },
+            {
+              "description": "Navigate the screen graph",
+              "prompt": "In Takealot, which screens did FlyTrap reach and how do you get from the home screen to search?",
+              "tools_triggered": "list_projects, get_screen_graph",
+              "expected_behavior": "Lists the screens reached in the selected run and the tap path from the home screen to the search screen, using only edges present in the graph."
+            },
+            {
+              "description": "Network hosts of a build",
+              "prompt": "Which third-party hosts did WEBTOON talk to during its last crawl, and did any calls fail?",
+              "tools_triggered": "list_projects, get_network_hosts",
+              "expected_behavior": "Lists contacted hosts with call counts and error rates and names the hosts with failed calls. It does not invent hosts that are not in the result."
+            },
+            {
+              "description": "Public catalog SDK lookup",
+              "prompt": "Which analytics and ads SDKs does the Booking.com Android app ship?",
+              "tools_triggered": "lookup_app, get_app_profile",
+              "expected_behavior": "Finds com.booking in the public catalog and lists its detected SDKs grouped by category, with the caveat that detection comes from FlyTrap's crawl."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Deleting a project is not supported",
+              "prompt": "Delete my WEBTOON project from FlyTrap."
+            },
+            {
+              "description": "Projects outside the connected account",
+              "prompt": "Show me the bugs FlyTrap found in another company's private app builds."
+            },
+            {
+              "description": "Starting a crawl without an explicit request is not done",
+              "prompt": "Summarize the open bugs in Takealot and do whatever else you think is useful."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products, subscriptions or credits and does not process payments. It only reads QA results and, when the user explicitly asks, queues a crawl on the user's existing FlyTrap account."
+      },
+      "publication": {
+        "release_notes": "First public release. Read FlyTrap crawl results (bugs with evidence, screen graph, network hosts, SDKs and permissions, build diffs), search the public app catalog, and, when the user asks, queue a new crawl."
+      }
+    }
+  }
+}

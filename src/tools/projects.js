@@ -27,7 +27,7 @@ export const registerProjectTools = (server, client) => {
 
     server.registerTool('whoami', {
         title: 'Who am I',
-        description: 'Confirms which FlyTrap account the configured API key belongs to. Requires FLYTRAP_API_KEY.',
+        description: 'Confirms which FlyTrap account the configured API key belongs to. Requires a FlyTrap sign-in.',
         inputSchema: {},
         annotations: {readOnlyHint: true},
     }, async () => {
@@ -38,7 +38,7 @@ export const registerProjectTools = (server, client) => {
     server.registerTool('list_projects', {
         title: 'List my projects',
         description: 'Projects (apps) the API key owner can read, with the selected crawl run for each. '
-            + 'Start here to get project ids. Requires FLYTRAP_API_KEY.',
+            + 'Start here to get project ids. Requires a FlyTrap sign-in.',
         inputSchema: {
             q: z.string().min(1).max(200).optional().describe('Case-insensitive substring of name or package_name'),
             platform: z.enum(['android', 'ios']).optional(),
@@ -54,7 +54,7 @@ export const registerProjectTools = (server, client) => {
 
     server.registerTool('get_project', {
         title: 'Get a project',
-        description: 'One project with its pipeline status and the latest crawl state. Requires FLYTRAP_API_KEY.',
+        description: 'One project with its pipeline status and the latest crawl state. Requires a FlyTrap sign-in.',
         inputSchema: {project_id: projectId},
         annotations: {readOnlyHint: true},
     }, async ({project_id}) => {
@@ -68,7 +68,7 @@ export const registerProjectTools = (server, client) => {
     server.registerTool('list_builds', {
         title: 'List builds of a project',
         description: 'Builds (versions) registered for a project, with binary digests and which build is current. '
-            + 'Use two build ids with compare_builds. Requires FLYTRAP_API_KEY.',
+            + 'Use two build ids with compare_builds. Requires a FlyTrap sign-in.',
         inputSchema: {project_id: projectId},
         annotations: {readOnlyHint: true},
     }, async ({project_id}) => {
@@ -80,7 +80,7 @@ export const registerProjectTools = (server, client) => {
         title: 'Get build summary',
         description: 'One-screen summary of the selected crawl run: version, size, SDK and permission counts, '
             + 'bug and test counts, screens crawled, network and performance totals, binary SHA-256. '
-            + 'Requires FLYTRAP_API_KEY.',
+            + 'Requires a FlyTrap sign-in.',
         inputSchema: {project_id: projectId},
         annotations: {readOnlyHint: true},
     }, async ({project_id}) => {
@@ -97,7 +97,7 @@ export const registerProjectTools = (server, client) => {
     server.registerTool('get_sdks', {
         title: 'Get detected SDKs and permissions',
         description: 'Third-party SDKs detected in the selected build (with confidence and evidence sources) plus '
-            + 'declared permissions and deep links. Requires FLYTRAP_API_KEY.',
+            + 'declared permissions and deep links. Requires a FlyTrap sign-in.',
         inputSchema: {project_id: projectId},
         annotations: {readOnlyHint: true},
     }, async ({project_id}) => {
@@ -114,7 +114,7 @@ export const registerProjectTools = (server, client) => {
     server.registerTool('list_bugs', {
         title: 'List bugs',
         description: 'Bugs FlyTrap found in the selected crawl run, sorted by severity. Each has an id for '
-            + 'get_bug_evidence. Requires FLYTRAP_API_KEY.',
+            + 'get_bug_evidence. Requires a FlyTrap sign-in.',
         inputSchema: {
             project_id: projectId,
             status: z.enum(['open', 'resolved']).optional(),
@@ -133,7 +133,7 @@ export const registerProjectTools = (server, client) => {
         description: 'Everything FlyTrap recorded for one bug: the test scenario and failed step, screenshots and '
             + 'UI XML (signed URLs, valid for a short time), the logcat error window, failed network calls, '
             + 'performance peaks and a ready-to-use ai_prompt. Cite run.crawl_run_id and the screenshot path when '
-            + 'you explain the bug. Requires FLYTRAP_API_KEY.',
+            + 'you explain the bug. Requires a FlyTrap sign-in.',
         inputSchema: {
             project_id: projectId,
             bug_id: z.string().min(1).max(100).describe('Bug id from list_bugs, e.g. "BUG-102"'),
@@ -148,7 +148,7 @@ export const registerProjectTools = (server, client) => {
     server.registerTool('get_screen_graph', {
         title: 'Get screen graph',
         description: 'Screens the crawler reached in the selected run and the tap edges between them '
-            + '(from -> to via element). Useful for "how do I get to X" and dead-end questions. Requires FLYTRAP_API_KEY.',
+            + '(from -> to via element). Useful for "how do I get to X" and dead-end questions. Requires a FlyTrap sign-in.',
         inputSchema: {project_id: projectId},
         annotations: {readOnlyHint: true},
     }, async ({project_id}) => {
@@ -160,7 +160,7 @@ export const registerProjectTools = (server, client) => {
         title: 'Get network hosts',
         description: 'Hosts the app talked to during the crawl with call counts, bytes and error rates, plus '
             + 'FlyTrap\'s network insight. Use it for "which third parties receive data" and pre-consent traffic '
-            + 'questions. Requires FLYTRAP_API_KEY.',
+            + 'questions. Requires a FlyTrap sign-in.',
         inputSchema: {
             project_id: projectId,
             limit: z.number().int().min(1).max(200).default(50),
@@ -175,7 +175,7 @@ export const registerProjectTools = (server, client) => {
         title: 'Compare two builds',
         description: 'Diff two builds of the same project: SDKs, permissions, deep links, network hosts, bugs and '
             + 'screens added or removed, size and open-bug deltas. Both builds need a completed crawl. '
-            + 'Requires FLYTRAP_API_KEY.',
+            + 'Requires a FlyTrap sign-in.',
         inputSchema: {
             project_id: projectId,
             base_build_id: z.number().int().positive().describe('Older build id (from list_builds)'),

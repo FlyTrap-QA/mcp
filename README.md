@@ -22,6 +22,16 @@ Add it as a remote MCP server. Your agent opens a browser, you sign in to FlyTra
 
 If your client can't do the browser sign-in, send an API key instead: `Authorization: Bearer ft_live_...`.
 
+## Install as a plugin
+
+This repository is also an [Agent Plugin](https://agent-plugins.org): `plugin.json`, `mcp.json` (the hosted server) and the `flytrap` skill in `skills/`.
+
+- **Cursor**: install FlyTrap from the Cursor Marketplace, or add this repository as a plugin.
+- **ChatGPT and Codex**: install FlyTrap from the plugin directory.
+- **Claude Code**: `claude mcp add --transport http flytrap https://api.flytrap.dev/mcp`, then `npx skills add FlyTrap-QA/mcp` for the skill.
+
+Support: open an issue in this repository or email nafiz@flytrap.dev.
+
 ## Local package
 
 1. Sign in at [dashboard.flytrap.dev](https://dashboard.flytrap.dev), open **Settings > API keys** and create a key. Leave **Allow starting crawls** off unless you want the agent to be able to queue new crawls.

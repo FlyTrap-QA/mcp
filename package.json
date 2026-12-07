@@ -1,7 +1,7 @@
 {
   "name": "@flytrap-qa/mcp",
   "mcpName": "io.github.FlyTrap-QA/mcp",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "MCP server for FlyTrap: ask your coding agent where your Android or iOS app breaks, with the screenshot, logs and failed network calls for every bug.",
   "license": "MIT",
   "type": "module",
