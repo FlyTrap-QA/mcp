@@ -32,6 +32,6 @@ FlyTrap ran the user's real Android or iOS build on a device and recorded what h
 
 ## Errors
 
-- "needs FLYTRAP_API_KEY": the user has to create a key under Settings > API keys in the FlyTrap dashboard and put it in the MCP server env.
-- 403 on `start_crawl`, `add_competitor` or `remove_competitor`: the key has the `read` scope only. The user needs a key with the `crawl` scope.
+- "needs FLYTRAP_API_KEY": on the local package, the user has to create a key under Settings > API keys in the FlyTrap dashboard and put it in the MCP server env. On the hosted server (`https://api.flytrap.dev/mcp`), the user signs in again from their client's connector settings.
+- 403 on `start_crawl`, `add_competitor` or `remove_competitor`: the key or sign-in has the `read` scope only. The user needs a key with the `crawl` scope, or to reconnect and tick **Also allow starting crawls**.
 - 404 on a project: the key owner has no access to it, or the id is wrong. Re-run `list_projects`.
