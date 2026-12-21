@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "flytrap",
+  "version": "1.0.0",
+  "description": "Compare mobile apps against up to 20 real crawled competitors (observed in-app features, screenshots, SDKs) and inspect real-device Android and iOS QA crawls.",
+  "author": {
+    "name": "FlyTrap",
+    "email": "nafiz@flytrap.dev",
+    "url": "https://flytrap.dev"
+  },
+  "homepage": "https://flytrap.dev/mcp",
+  "repository": "https://github.com/FlyTrap-QA/mcp",
+  "license": "MIT",
+  "keywords": [
+    "mobile-apps",
+    "competitor-analysis",
+    "app-comparison",
+    "ux-benchmark",
+    "android",
+    "ios",
+    "mobile-qa",
+    "sdk-detection"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flytrap": {
+      "type": "http",
+      "url": "https://api.flytrap.dev/mcp"
+    }
+  }
+}
