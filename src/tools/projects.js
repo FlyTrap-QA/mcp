@@ -226,8 +226,48 @@ export const registerProjectTools = (server, client) => {
                 unmatched_requirements: app.unmatched_requirements ?? [],
                 profile_url: `https://flytrap.dev/apps/${encodeURIComponent(app.project?.package_name ?? '')}`,
             })),
-            next: 'Pass a project_id to get_ux_benchmark to put the user\'s app next to these, or get_app_profile '
-                + 'with the package_name for SDKs and permissions.',
+            next: 'Pass the returned project_ids or package_names to compare_apps for a side-by-side feature, screen '
+                + 'and SDK matrix across up to 20 apps (no user project needed), or pass a project_id to '
+                + 'get_ux_benchmark to compare against your own build.',
+        })
+    })
+
+    server.registerTool('compare_apps', {
+        title: 'Compare up to 20 crawled apps side by side',
+        description: 'Compares 2 to 20 public apps FlyTrap has crawled without requiring a user project. '
+            + 'Pass package_names and/or project_ids (for example from search_apps or lookup_app) to get '
+            + 'a feature coverage matrix (common vs unique features, with optional signed screenshot URLs), '
+            + 'an SDK overlap matrix, and any requested apps not yet crawled.',
+        inputSchema: {
+            package_names: z.array(z.string().min(2).max(200)).max(20).optional()
+                .describe('Android package ids or iOS bundle ids to compare, e.g. ["com.booking", "com.airbnb.android"]'),
+            project_ids: z.array(z.number().int().positive()).max(20).optional()
+                .describe('Public project ids from search_apps'),
+            platform: z.enum(['android', 'ios']).optional(),
+            include_screens: z.boolean().default(true)
+                .describe('Include up to 2 signed screenshot URLs per app per feature (default true)'),
+        },
+        annotations: {readOnlyHint: true, openWorldHint: true},
+    }, async ({package_names, project_ids, platform, include_screens}) => {
+        const total = (package_names?.length ?? 0) + (project_ids?.length ?? 0)
+        if (total < 2)
+            throw new Error('Pass at least 2 apps across package_names and project_ids.')
+        if (total > 20)
+            throw new Error('Compare at most 20 apps per call.')
+        const data = await client.post('/project/compare-apps', {
+            body: {package_names, project_ids, platform, include_screens},
+            auth,
+        })
+        return ok({
+            summary: data.summary,
+            apps: data.apps ?? [],
+            feature_matrix: data.feature_matrix ?? [],
+            sdk_matrix: data.sdk_matrix ?? [],
+            missing: data.missing ?? {package_names: [], project_ids: []},
+            next: (data.missing?.package_names?.length ?? 0) > 0
+                ? 'Some requested apps are not crawled yet (see missing.package_names). If the user has a project, '
+                    + 'use add_competitor with confirm: true to crawl and pin them.'
+                : 'To compare the user\'s own build against these apps, call get_ux_benchmark with their project_id.',
         })
     })
 

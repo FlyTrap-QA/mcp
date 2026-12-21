@@ -107,6 +107,17 @@ test('benchmark and competitor tools map to the API and gate project creation on
                 unmatched_requirements: ['reminders']}],
             usage: {estimated_cost_usd: 0.001},
         }],
+        'POST /project/compare-apps': init => {
+            const body = JSON.parse(init.body)
+            return [200, {
+                summary: {requested_count: body.package_names.length, compared_count: 2, missing_count: 1,
+                    total_features: 2, common_features: 1, unique_features: 1, total_sdks: 1},
+                apps: [{project_id: 9, name: 'Rival', package_name: 'com.rival', platform: 'android'}],
+                feature_matrix: [{functional_id: 'login', name: 'Login', app_count: 2, coverage_pct: 100, apps: []}],
+                sdk_matrix: [{sdk_id: 'firebase-analytics', app_count: 2, coverage_pct: 100, packages: ['com.rival', 'com.peer']}],
+                missing: {package_names: ['com.uncrawled'], project_ids: []},
+            }]
+        },
         'GET /project/projects/7/competitors': [200, [{id: 9, name: 'Rival', package_name: 'com.rival', platform: 'android', added_at: '2026-01-01T00:00:00Z'}]],
         'GET /project/projects/7/competitor-candidates': [200, [{id: 9, name: 'Rival', package_name: 'com.rival', platform: 'android', is_competitor: true}]],
         'GET /project/market-apps': [200, [{appId: 'com.rival', title: 'Rival'}, {appId: 'com.newapp', title: 'New app', developer: 'Dev'}]],
@@ -126,6 +137,20 @@ test('benchmark and competitor tools map to the API and gate project creation on
     assert.equal(search.structuredContent.apps[0].package_name, 'com.rival')
     assert.deepEqual(search.structuredContent.apps[0].unmatched_requirements, ['reminders'])
     assert.equal(search.structuredContent.usage, undefined, 'token spend is not surfaced to the agent')
+
+    const tooFew = await client.callTool({name: 'compare_apps', arguments: {package_names: ['com.rival']}})
+    assert.equal(tooFew.isError, true)
+    assert.match(tooFew.content[0].text, /at least 2 apps/)
+
+    const compared = await client.callTool({
+        name: 'compare_apps',
+        arguments: {package_names: ['com.rival', 'com.peer', 'com.uncrawled']},
+    })
+    assert.equal(compared.isError, undefined)
+    assert.equal(compared.structuredContent.summary.compared_count, 2)
+    assert.deepEqual(compared.structuredContent.missing.package_names, ['com.uncrawled'])
+    assert.equal(compared.structuredContent.feature_matrix[0].functional_id, 'login')
+    assert.equal(compared.structuredContent.sdk_matrix[0].sdk_id, 'firebase-analytics')
 
     const found = await client.callTool({name: 'find_competitors', arguments: {project_id: 7, q: 'rival'}})
     assert.equal(found.structuredContent.crawled_apps[0].project_id, 9)

@@ -55,6 +55,7 @@ env = { FLYTRAP_API_KEY = "ft_live_..." }
 ## What to ask
 
 - "Where does my app break? Show me the evidence."
+- "Compare the top 15 budgeting apps on Android: what features are table stakes, what differentiates them, and which SDKs do they ship?"
 - "Which third-party hosts does build 1184 talk to before the consent screen?"
 - "What changed between build 1180 and 1184: SDKs, permissions, bugs?"
 - "Which SDKs does com.booking ship on Android?" (public catalog, no key needed)
@@ -78,6 +79,7 @@ Your projects (need a sign-in on the hosted server, or `FLYTRAP_API_KEY` locally
 | `get_screen_graph` | Screens reached and the tap edges between them |
 | `get_network_hosts` | Hosts contacted with call counts, bytes and error rates |
 | `search_apps` | Describe an app in plain language, get the crawled public apps whose observed features cover it, with matched and missing requirements |
+| `compare_apps` | Side-by-side feature matrix (with screenshots) and SDK overlap across 2 to 20 crawled public apps, no user project required |
 | `get_ux_benchmark` | Your build's features next to the same feature in competitor and same-genre apps, with screenshots |
 | `list_competitors` | Competitors pinned to a project's UX benchmark |
 | `find_competitors` | Search crawled public apps and Google Play for apps to pin |
